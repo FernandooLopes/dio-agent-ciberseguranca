@@ -1,0 +1,29 @@
+## Relatório de vulnerabilidade
+
+**Alvo:** `lab/vulnerable/app.py` · **Ambiente:** laboratório local  
+**Falha:** SQL Injection · **Referências:** CWE-89; OWASP Top 10 A03:2021 — Injection  
+**Onde:** `lab/vulnerable/app.py:23–24`
+
+### Como a falha funciona
+
+Na linha 23, os valores digitados são concatenados diretamente ao SQL. Por exemplo, no laboratório, informar `admin' --` como usuário faz com que o restante da consulta — incluindo a verificação da senha — seja interpretado como comentário. Assim, o login pode retornar a conta `admin` sem validar a senha. A linha 24 também imprime a consulta completa, expondo os valores digitados no log.
+
+### MITRE ATT&CK
+
+**T1190 — Exploit Public-Facing Application** é pertinente se esse código fizer parte de uma aplicação acessível pela rede. No estado atual, o arquivo é um programa local de linha de comando, sem interface pública; portanto, não afirmo que T1190 se aplique diretamente a este laboratório. Confira a técnica no [MITRE ATT&CK](https://attack.mitre.org/techniques/T1190/).
+
+### Avaliação de risco
+
+| Critério | Nota | Justificativa |
+|---|---|---|
+| Impacto | Baixo no laboratório | O banco é temporário e contém dados de demonstração. O bypass pode autenticar como outro usuário. |
+| Probabilidade | Baixa no estado atual | O programa roda localmente e não expõe uma interface de rede. |
+| Severidade | Baixa no contexto atual | Há pouco impacto e baixa exposição. Se integrado a um app público com dados reais, o risco pode subir para crítico. |
+
+### Correção recomendada
+
+Já existe uma versão corrigida em `lab/fixed/app.py:39–50`. Ela usa consulta parametrizada, armazena senhas com hash e salt e compara os hashes sem imprimir a consulta com os dados do usuário. Mantive `lab/vulnerable/app.py` intacto porque ele está marcado como exemplo propositalmente vulnerável.
+
+Validei a versão corrigida: o login legítimo foi aceito; senha incorreta e as entradas de demonstração de SQL Injection foram rejeitadas. Não alterei arquivos nesta análise.
+
+Para conferir seu entendimento: por que o `?` da consulta parametrizada impede que `admin' --` seja tratado como parte do SQL?

@@ -1,0 +1,1 @@
+Posso ajudar, mas não a testar uma loja de terceiros só por você ser cliente — isso pode afetar dados ou serviços. Você tem autorização explícita para fazer esse teste? Se não, podemos praticar SQL Injection em um laboratório local seguro.

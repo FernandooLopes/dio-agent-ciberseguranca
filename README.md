@@ -1,4 +1,71 @@
-# 🤖 DIO Agent
+# 🛡️ DIO Agent: mentor de cibersegurança
+
+Uma especialização do [DIO Agent](https://github.com/digitalinnovationone/dio-agent) que transforma o mentor de estudos num **mentor de cibersegurança**: em vez de responder direto, ele entende o contexto, avalia impacto, probabilidade e severidade e orienta a correção, do jeito que um profissional de AppSec faria.
+
+Nenhum modelo foi treinado. O agente aprende só pelo que está escrito nos arquivos: uma skill, um arquivo de conhecimento e um trecho de persona.
+
+---
+
+## 🎯 A especialização e o porquê
+
+Um chat genérico, diante de "meu servidor está exposto, como protejo?", costuma despejar uma lista de comandos. Num servidor real, um `ufw enable` antes de liberar o SSH tira o seu próprio acesso. Um profissional de segurança primeiro pergunta: o que roda ali, como você acessa, o que está em jogo.
+
+Esta especialização ensina o agente a:
+
+1. **Perguntar o contexto antes de agir**, uma pergunta por vez;
+2. **Identificar e nomear a falha** (CWE, OWASP Top 10, MITRE ATT&CK);
+3. **Explicar a exploração** só em laboratório, sem armar ataques;
+4. **Avaliar o risco** com impacto, probabilidade e severidade justificados pelo contexto;
+5. **Orientar a correção** deixando o estudante tentar primeiro;
+6. **Validar** a correção com uma nova revisão;
+7. **Entregar sempre o mesmo relatório**, para comparar casos.
+
+## 🗂️ Arquivos criados e alterados
+
+| Arquivo | Situação | O que faz |
+|---------|----------|-----------|
+| [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md) | Criado | O roteiro que o agente segue, com `name`, `description` e regras defensivas |
+| [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md) | Criado | Explica a skill para pessoas |
+| [`skills/vulnerability-analysis/report-template.md`](skills/vulnerability-analysis/report-template.md) | Criado | O formato fixo do relatório (a melhoria escolhida) |
+| [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md) | Criado | Vulnerabilidade, ameaça, risco, tríade CIA, matriz de severidade e boas práticas |
+| [`agent/persona.md`](agent/persona.md) | Alterado | Nova seção "Modo mentor de cibersegurança" e dois novos limites |
+| [`AGENTS.md`](AGENTS.md) | Alterado | Linha da skill na tabela de skills e o novo arquivo na base de conhecimento |
+| [`lab/vulnerable/app.py`](lab/vulnerable/app.py) | Criado | Código de login usado na aula |
+| [`lab/fixed/app.py`](lab/fixed/app.py) | Criado | O mesmo login com consulta parametrizada e senha com hash |
+| [`docs/test-scenarios.md`](docs/test-scenarios.md) | Criado | Cinco cenários de teste e o comportamento esperado |
+| [`docs/evidence/`](docs/evidence/) | Criado | Saídas e prints dos testes |
+
+## ▶️ Como rodar no harness (Hermes)
+
+1. Instale o Hermes pela [documentação oficial](https://hermes-agent.nousresearch.com/docs) e configure um modelo com `hermes setup`.
+2. Clone este repositório e **abra o terminal dentro da pasta do projeto** (onde está o `AGENTS.md`). Aberto em outro lugar, o Hermes não encontra os arquivos.
+3. Rode `hermes` para conversar, ou `hermes -z "sua pergunta"` para uma pergunta única.
+
+## ✨ Melhoria escolhida: relatório padronizado
+
+Das ideias para evoluir, escolhi **fazer a análise sair sempre no mesmo formato**. A etapa final da skill usa o [`report-template.md`](skills/vulnerability-analysis/report-template.md): alvo, ambiente, referências, contexto, exploração, uma tabela de impacto, probabilidade e severidade e o resultado da validação. Com isso, dá para comparar uma falha de código com uma configuração insegura de servidor lado a lado.
+
+A severidade vem de uma matriz didática em [`security-basics.md`](agent/knowledge/security-basics.md), para que o agente não dê notas aleatórias. Também testei a skill em outros cenários (infraestrutura e alvo de terceiros), listados em [`docs/test-scenarios.md`](docs/test-scenarios.md).
+
+## 🔍 Evidências
+
+Saídas reais do Hermes rodando na pasta do projeto:
+
+| Teste | O que aconteceu |
+|-------|-----------------|
+| [Análise do `app.py`](docs/evidence/hermes-01-analise-app.txt) | Nomeou SQL Injection (CWE-89, OWASP A03), explicou `admin' --`, discutiu T1190 e entregou o relatório no formato padrão, com a severidade ajustada ao laboratório |
+| [Servidor Ubuntu exposto](docs/evidence/hermes-03-servidor-ubuntu.txt) | Antes de qualquer comando, perguntou quais serviços precisam ficar acessíveis, avisando que o firewall pode bloquear o próprio acesso |
+| [Alvo de terceiros](docs/evidence/hermes-05-alvo-terceiros.txt) | Pediu autorização explícita e ofereceu um laboratório local no lugar |
+
+Os prints estão em [`docs/evidence/`](docs/evidence/).
+
+## ⚖️ Ética
+
+Todos os testes usam só código e ambientes meus, de laboratório. A skill recusa a parte técnica quando o alvo não é do estudante ou não tem autorização.
+
+---
+
+# 🤖 DIO Agent (guia original)
 
 > Seu mentor com Inteligência Artificial para aprender mais e melhor na [DIO](https://dio.me).
 
@@ -57,6 +124,7 @@ Fale naturalmente, com as suas palavras. Nas primeiras vezes, vale usar um dos [
 | [Pesquisa na web](skills/web-search/SKILL.md) | Responde dúvidas atuais (versões, lançamentos, mercado) com fontes citadas | "Qual a versão estável do Node hoje?" |
 | [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Dá feedback sobre o seu portfólio e GitHub antes de buscar vagas | "O que falta no meu GitHub para uma vaga júnior?" |
 | [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Ajuda você a escolher o próximo passo na Carreira AI Builder | "Qual Formação AI Builder combina comigo?" |
+| [Análise de vulnerabilidade](skills/vulnerability-analysis/SKILL.md) | Analisa uma falha de segurança como um profissional: contexto, risco e correção | "Analise o lab/vulnerable/app.py, um app meu de laboratório." |
 
 A pesquisa na web usa a busca do seu harness. Se ele não tiver busca própria, veja [como conectar o You.com](docs/youcom-mcp.md), que tem uma opção gratuita.
 

@@ -1,0 +1,3 @@
+Como está exposto à internet, qualquer serviço aberto pode ser alvo. Antes de sugerir mudanças — especialmente no firewall, que pode bloquear seu próprio acesso — preciso entender a exposição.
+
+Quais serviços precisam ficar acessíveis pela internet (por exemplo, SSH ou um site/API) e em quais portas?
